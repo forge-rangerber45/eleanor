@@ -6,7 +6,7 @@ from lightkurve  import KeplerTargetPixelFile as ktpf
 from astropy.wcs import WCS
 from astropy.io  import fits
 import astropy.units as u
-from customTPFs  import find_sources as ctpf
+from ellie  import find_sources as ctpf
 
 
 def files_in_dir(dir):
@@ -146,7 +146,9 @@ def main(id, mission):
     # Saves TPF to FITS file and edits header
     output_fn = 'TIC{}_tpf.fits'.format(id)
 #    new_tpf.to_fits(output_fn=output_fn)
-    plt.imshow(tpf.flux[0], vmin=50, vmax=200, origin='lower')
+    print(xy_new_start)
+    mast = fits.getdata(files[0])
+    plt.imshow(mast, vmin=50, vmax=200, origin='lower')
     plt.show()
 
 #    print(info)
