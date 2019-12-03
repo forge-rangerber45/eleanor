@@ -20,6 +20,7 @@ from astroquery.mast import Observations
 from . import PACKAGEDIR
 
 import urllib
+from .ffi import check_pointing
 from .mast import *
 from .utils import *
 
@@ -294,10 +295,17 @@ class Source(object):
         postcard_obs = Observations.query_criteria(provenance_name="ELEANOR",
                                                    target_name=self.postcard,
                                                    obs_collection="HLSP")
-        
+
         if len(postcard_obs) > 0:
             product_list = Observations.get_product_list(postcard_obs)
-            results = Observations.download_products(product_list, extension=["pc.fits", "bkg.fits"],
+            self.pointing = check_pointing(self.sector, self.camera, self.chip)
+
+            if self.pointing is None:
+                extension = ["pc.fits", "bkg.fits", "pm.txt"]
+            else:
+                extension = ["pc.fits", "bkg.fits"]
+
+            results = Observations.download_products(product_list, extension=extension,
                                                      download_dir=self.fn_dir)
             postcard_path = results['Local Path'][0]
             self.postcard_path = '/'.join(e for e in postcard_path.split('/')[:-1])
